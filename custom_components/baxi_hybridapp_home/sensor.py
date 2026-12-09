@@ -993,7 +993,7 @@ class FailureCount7dSensor(BaxiBaseSensor):
 # A PDC idle il calcolato può riportare un placeholder ben sotto le
 # mandate reali (osservato: 10°C con 30°C esterni, nessuna richiesta
 # attiva): api._expected_capacity richiede status_pdc diverso da
-# "0000" (o, in fallback, power_pdc > 0) quando disponibile, e scarta
+# "Off" (o, in fallback, power_pdc > 0) quando disponibile, e scarta
 # comunque i valori sotto min_flow_temp() della tabella del modello — in
 # tutti questi casi (PDC ferma) Pt/Pel valgono 0 e il COP è unknown, ma i
 # sensori restano disponibili: così le statistiche a lungo termine non

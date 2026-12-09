@@ -101,11 +101,18 @@ def test_expected_sensors_running(api, coordinator):
         ExpectedCOPSensor, ExpectedElectricPowerSensor, ExpectedThermalPowerSensor,
     )
 
-    _expected_api(api, "0001")
+    _expected_api(api, "On")
     for cls in (ExpectedCOPSensor, ExpectedElectricPowerSensor, ExpectedThermalPowerSensor):
         sensor = cls(coordinator, api)
         assert sensor.available
         assert sensor.native_value > 0
+
+
+def test_expected_power_counts_avvio_as_running(api, coordinator):
+    from custom_components.baxi_hybridapp_home.sensor import ExpectedElectricPowerSensor
+
+    _expected_api(api, "Avvio")
+    assert ExpectedElectricPowerSensor(coordinator, api).native_value > 0
 
 
 @pytest.mark.parametrize("setpoint", [35.0, 10.0])  # PDC ferma / placeholder sotto min_flow_temp
@@ -114,7 +121,7 @@ def test_expected_sensors_idle_power_zero_cop_unknown(api, coordinator, setpoint
         ExpectedCOPSensor, ExpectedElectricPowerSensor, ExpectedThermalPowerSensor,
     )
 
-    _expected_api(api, "0000" if setpoint == 35.0 else "0001")
+    _expected_api(api, "Off" if setpoint == 35.0 else "On")
     api.pdc_heating_setpoint_temp = setpoint
     for cls in (ExpectedElectricPowerSensor, ExpectedThermalPowerSensor):
         sensor = cls(coordinator, api)
@@ -128,10 +135,10 @@ def test_expected_sensors_idle_power_zero_cop_unknown(api, coordinator, setpoint
 def test_expected_sensors_unavailable_when_not_computable(api, coordinator):
     from custom_components.baxi_hybridapp_home.sensor import ExpectedElectricPowerSensor
 
-    _expected_api(api, "0000")
+    _expected_api(api, "Off")
     sensor = ExpectedElectricPowerSensor(coordinator, api)
     api.thingModel = "modello-sconosciuto"
     assert not sensor.available
-    _expected_api(api, "0000")
+    _expected_api(api, "Off")
     api.temp_ext = None
     assert not sensor.available

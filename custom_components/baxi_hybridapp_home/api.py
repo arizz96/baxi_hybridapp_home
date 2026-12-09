@@ -1593,8 +1593,9 @@ class BaxiHybridAppAPI:
     # le mandate reali di riscaldamento (osservato: 10°C con 30°C esterni,
     # PDC idle) invece del target dell'ultima/prossima richiesta.
     #
-    # Segnale primario "PDC in azione": status_pdc ("Stato PDC") — "0000"
-    # confermato essere il codice a PDC ferma (osservato "0001" durante una
+    # Segnale primario "PDC in azione": status_pdc ("Stato PDC") — "Off"
+    # ("0000" grezzo) confermato essere il codice a PDC ferma; "Avvio" (0002,
+    # fase di avvio) conta come PDC in azione (osservato "0001" durante una
     # produzione sanitaria attiva). Se il thingDefinition non pubblica
     # status_pdc, ripieghiamo su power_pdc (potenza istantanea %, 0/assente
     # = ferma) — anche questo non pubblicato da tutti i thingDefinition
@@ -1619,7 +1620,9 @@ class BaxiHybridAppAPI:
         if model is None:
             return None
         if self.status_pdc is not None:
-            if self.status_pdc == "0000":
+            # status_pdc è già il valore mappato da metrics.py ("Off"/"On"/
+            # "Avvio"); "0000" resta accettato per valori grezzi.
+            if str(self.status_pdc).lower() in ("off", "0000"):
                 return _CAPACITY_IDLE
         elif self.power_pdc is not None and self.power_pdc <= 0:
             return _CAPACITY_IDLE
